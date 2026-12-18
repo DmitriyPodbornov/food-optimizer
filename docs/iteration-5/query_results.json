@@ -1,0 +1,54 @@
+{
+  "Q1_own_basket": [
+    {
+      "basket_id": "a1a63525-26c8-5826-93c8-0d375fb4d6c9",
+      "version": 1,
+      "total_kop": 8000,
+      "budget_kop": 10000,
+      "valid_until": "2026-12-18T10:00:00Z"
+    }
+  ],
+  "Q2_positions": [
+    {
+      "product": "Овсяные хлопья",
+      "store": "Магазин А",
+      "packs": 2,
+      "unit_price_kop": 4000,
+      "line_kop": 8000
+    }
+  ],
+  "Q3_candidates": [
+    {
+      "product": "Овсяные хлопья",
+      "price_kop": 4000,
+      "pack_grams": 500,
+      "valid_until": "2026-12-18T10:00:00Z"
+    },
+    {
+      "product": "Гречка",
+      "price_kop": 9000,
+      "pack_grams": 1000,
+      "valid_until": "2026-12-17T18:00:00Z"
+    },
+    {
+      "product": "Премиальная крупа",
+      "price_kop": 12000,
+      "pack_grams": 1000,
+      "valid_until": "2026-12-18T10:00:00Z"
+    }
+  ],
+  "Q4_needs": [
+    {
+      "category": "крупы",
+      "min_grams": 1000,
+      "selected_grams": 1000
+    }
+  ],
+  "Q5_expired": [
+    {
+      "name": "Рис",
+      "valid_until": "2026-12-17T08:00:00Z"
+    }
+  ],
+  "Q6_foreign": []
+}

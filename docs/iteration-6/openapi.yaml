@@ -1,0 +1,934 @@
+openapi: 3.0.3
+info:
+  title: Оптимизация продуктовой корзины — API
+  version: 1.0.0
+  description: Итерация 6; проектный контракт, не развёрнутый API. UC-03 и UC-06 — ядро; UC-04 и UC-05 — вспомогательное чтение. Время примеров фиксировано на 2026-12-17T10:00:00Z; данные синтетические.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Корзины
+  description: Доступ только покупателю-владельцу
+paths:
+  /baskets:
+    post:
+      tags:
+      - Корзины
+      operationId: generateBasket
+      summary: UC-03 — Сформировать корзину
+      description: Неидемпотентное создание. Повтор POST может создать новый черновик. Не повторять автоматически при неопределённом исходе.
+      responses:
+        '201':
+          description: Корзина создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketDto'
+              example: &id001
+                id: a1a63525-26c8-5826-93c8-0d375fb4d6c9
+                version: 1
+                status: DRAFT
+                positions:
+                - id: 8e66d8ca-7f59-53ba-b876-13e606af9ae6
+                  offerId: e8136d7e-7ef0-5fc5-9dd3-44f60c559184
+                  productId: dda82393-2548-5bdd-985a-408be9459c2c
+                  productName: Овсяные хлопья
+                  storeId: c928d711-558f-5d6f-903e-0e95bcb7940d
+                  packs: 2
+                  unitPriceKop: 4000
+                totalKop: 8000
+                validUntil: '2026-12-18T10:00:00Z'
+          headers:
+            Location:
+              description: URI созданной корзины
+              schema:
+                type: string
+              example: /api/v1/baskets/a1a63525-26c8-5826-93c8-0d375fb4d6c9
+        '400':
+          description: Невалидный JSON
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - MALFORMED_JSON
+              examples:
+                MALFORMED_JSON:
+                  value:
+                    code: MALFORMED_JSON
+                    details: Невалидный JSON
+        '401':
+          description: Токен отсутствует, недействителен или просрочен
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: &id002
+                      - UNAUTHENTICATED
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    code: UNAUTHENTICATED
+                    details: Токен отсутствует, недействителен или просрочен
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '403':
+          description: Нет роли BUYER
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: &id003
+                      - FORBIDDEN
+              examples:
+                FORBIDDEN:
+                  value:
+                    code: FORBIDDEN
+                    details: Нет роли BUYER
+        '404':
+          description: Объект отсутствует либо чужой; одинаковый ответ
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: &id004
+                      - NOT_FOUND
+              examples:
+                NOT_FOUND:
+                  value:
+                    code: NOT_FOUND
+                    details: Объект отсутствует либо чужой; одинаковый ответ
+        '409':
+          description: Истёк срок цены в результирующем наборе
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - STALE
+              examples:
+                STALE:
+                  value:
+                    code: STALE
+                    details: Истёк срок цены в результирующем наборе
+        '415':
+          description: Требуется application/json
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: &id006
+                      - UNSUPPORTED_MEDIA_TYPE
+              examples:
+                UNSUPPORTED_MEDIA_TYPE:
+                  value:
+                    code: UNSUPPORTED_MEDIA_TYPE
+                    details: Требуется application/json
+        '422':
+          description: Неверные поля/типы/границы; Нарушен инвариант плана; Доказано отсутствие допустимого решения на полном снимке
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_INPUT
+                      - INVALID_PLAN
+                      - NO_SOLUTION
+              examples:
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    details: Неверные поля/типы/границы
+                INVALID_PLAN:
+                  value:
+                    code: INVALID_PLAN
+                    details: Нарушен инвариант плана
+                NO_SOLUTION:
+                  value:
+                    code: NO_SOLUTION
+                    details: Доказано отсутствие допустимого решения на полном снимке
+        '500':
+          description: Внутренне некорректный результат решателя; Неожиданная внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_CANDIDATE
+                      - INTERNAL_ERROR
+              examples:
+                INVALID_CANDIDATE:
+                  value:
+                    code: INVALID_CANDIDATE
+                    details: Внутренне некорректный результат решателя
+                INTERNAL_ERROR:
+                  value:
+                    code: INTERNAL_ERROR
+                    details: Неожиданная внутренняя ошибка
+        '503':
+          description: Недостаточно проверенных данных или недоступен источник; Решатель не доказал оптимальность в лимит; Ошибка чтения/записи хранилища
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - DATA_UNAVAILABLE
+                      - TIMEOUT
+                      - STORAGE_ERROR
+              examples:
+                DATA_UNAVAILABLE:
+                  value:
+                    code: DATA_UNAVAILABLE
+                    details: Недостаточно проверенных данных или недоступен источник
+                TIMEOUT:
+                  value:
+                    code: TIMEOUT
+                    details: Решатель не доказал оптимальность в лимит
+                STORAGE_ERROR:
+                  value:
+                    code: STORAGE_ERROR
+                    details: Ошибка чтения/записи хранилища
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+            example:
+              planId: 76f1b8ba-bef2-5103-b992-3ac9b9823291
+  /baskets/{basketId}:
+    get:
+      tags:
+      - Корзины
+      operationId: getBasket
+      summary: UC-04 (вспомогательный) — Получить корзину
+      description: Владелец берётся из токена. Просроченный снимок разрешено читать, но не использовать без проверки.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketDto'
+              example: *id001
+        '400':
+          description: Некорректный UUID в пути
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_PATH
+              examples:
+                INVALID_PATH:
+                  value:
+                    code: INVALID_PATH
+                    details: Некорректный UUID в пути
+        '401':
+          description: Токен отсутствует, недействителен или просрочен
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id002
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    code: UNAUTHENTICATED
+                    details: Токен отсутствует, недействителен или просрочен
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '403':
+          description: Нет роли BUYER
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id003
+              examples:
+                FORBIDDEN:
+                  value:
+                    code: FORBIDDEN
+                    details: Нет роли BUYER
+        '404':
+          description: Объект отсутствует либо чужой; одинаковый ответ
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id004
+              examples:
+                NOT_FOUND:
+                  value:
+                    code: NOT_FOUND
+                    details: Объект отсутствует либо чужой; одинаковый ответ
+        '500':
+          description: Неожиданная внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INTERNAL_ERROR
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    code: INTERNAL_ERROR
+                    details: Неожиданная внутренняя ошибка
+        '503':
+          description: Ошибка чтения/записи хранилища
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - STORAGE_ERROR
+              examples:
+                STORAGE_ERROR:
+                  value:
+                    code: STORAGE_ERROR
+                    details: Ошибка чтения/записи хранилища
+      parameters:
+      - name: basketId
+        in: path
+        required: true
+        schema: &id005
+          type: string
+          format: uuid
+  /baskets/{basketId}/positions/{positionId}/alternatives:
+    get:
+      tags:
+      - Корзины
+      operationId: listAlternatives
+      summary: UC-05 (вспомогательный) — Получить кандидатов на замену
+      description: Кандидаты из сохранённого снимка; не гарантия допустимости всей корзины. Чужой объект и отсутствующая позиция — 404; не DRAFT — 409.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlternativesDto'
+              example:
+                basketId: a1a63525-26c8-5826-93c8-0d375fb4d6c9
+                positionId: 8e66d8ca-7f59-53ba-b876-13e606af9ae6
+                version: 1
+                candidates:
+                - offerId: 1a511380-479b-559b-82b5-9c83afe8cdc0
+                  productId: 9942ed8e-4fd4-595e-8319-27864a970f03
+                  productName: Гречка
+                  storeId: 5399781c-0e02-5b0f-a448-065b5b215e7d
+                  packGrams: 1000
+                  priceKop: 9000
+                  validUntil: '2026-12-17T18:00:00Z'
+        '400':
+          description: Некорректный UUID в пути
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_PATH
+              examples:
+                INVALID_PATH:
+                  value:
+                    code: INVALID_PATH
+                    details: Некорректный UUID в пути
+        '401':
+          description: Токен отсутствует, недействителен или просрочен
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id002
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    code: UNAUTHENTICATED
+                    details: Токен отсутствует, недействителен или просрочен
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '403':
+          description: Нет роли BUYER
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id003
+              examples:
+                FORBIDDEN:
+                  value:
+                    code: FORBIDDEN
+                    details: Нет роли BUYER
+        '404':
+          description: Объект отсутствует либо чужой; одинаковый ответ
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id004
+              examples:
+                NOT_FOUND:
+                  value:
+                    code: NOT_FOUND
+                    details: Объект отсутствует либо чужой; одинаковый ответ
+        '409':
+          description: Версия или статус не совпадает
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - CONFLICT
+              examples:
+                CONFLICT:
+                  value:
+                    code: CONFLICT
+                    details: Версия или статус не совпадает
+        '500':
+          description: Неожиданная внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INTERNAL_ERROR
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    code: INTERNAL_ERROR
+                    details: Неожиданная внутренняя ошибка
+        '503':
+          description: Ошибка чтения/записи хранилища
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - STORAGE_ERROR
+              examples:
+                STORAGE_ERROR:
+                  value:
+                    code: STORAGE_ERROR
+                    details: Ошибка чтения/записи хранилища
+      parameters:
+      - name: basketId
+        in: path
+        required: true
+        schema: *id005
+      - name: positionId
+        in: path
+        required: true
+        schema: *id005
+  /baskets/{basketId}/positions/{positionId}:
+    patch:
+      tags:
+      - Корзины
+      operationId: replacePosition
+      summary: UC-06 — Заменить позицию
+      description: Оптимистический контроль expectedVersion. Повтор старой версии возвращает 409; при неизвестном исходе прочитать корзину GET. Весь агрегат проверяется до записи.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketDto'
+              example:
+                id: a1a63525-26c8-5826-93c8-0d375fb4d6c9
+                version: 2
+                status: DRAFT
+                positions:
+                - id: 8e66d8ca-7f59-53ba-b876-13e606af9ae6
+                  offerId: 1a511380-479b-559b-82b5-9c83afe8cdc0
+                  productId: 9942ed8e-4fd4-595e-8319-27864a970f03
+                  productName: Гречка
+                  storeId: 5399781c-0e02-5b0f-a448-065b5b215e7d
+                  packs: 1
+                  unitPriceKop: 9000
+                totalKop: 9000
+                validUntil: '2026-12-17T18:00:00Z'
+        '400':
+          description: Невалидный JSON; Некорректный UUID в пути
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - MALFORMED_JSON
+                      - INVALID_PATH
+              examples:
+                MALFORMED_JSON:
+                  value:
+                    code: MALFORMED_JSON
+                    details: Невалидный JSON
+                INVALID_PATH:
+                  value:
+                    code: INVALID_PATH
+                    details: Некорректный UUID в пути
+        '401':
+          description: Токен отсутствует, недействителен или просрочен
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id002
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    code: UNAUTHENTICATED
+                    details: Токен отсутствует, недействителен или просрочен
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '403':
+          description: Нет роли BUYER
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id003
+              examples:
+                FORBIDDEN:
+                  value:
+                    code: FORBIDDEN
+                    details: Нет роли BUYER
+        '404':
+          description: Объект отсутствует либо чужой; одинаковый ответ
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id004
+              examples:
+                NOT_FOUND:
+                  value:
+                    code: NOT_FOUND
+                    details: Объект отсутствует либо чужой; одинаковый ответ
+        '409':
+          description: Версия или статус не совпадает; Истёк срок цены в результирующем наборе
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - CONFLICT
+                      - STALE
+              examples:
+                CONFLICT:
+                  value:
+                    code: CONFLICT
+                    details: Версия или статус не совпадает
+                STALE:
+                  value:
+                    code: STALE
+                    details: Истёк срок цены в результирующем наборе
+        '415':
+          description: Требуется application/json
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum: *id006
+              examples:
+                UNSUPPORTED_MEDIA_TYPE:
+                  value:
+                    code: UNSUPPORTED_MEDIA_TYPE
+                    details: Требуется application/json
+        '422':
+          description: Неверные поля/типы/границы; Позиция или предложение вне корзины/снимка; Бюджет, запреты или потребности нарушены
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_INPUT
+                      - INVALID_SELECTION
+                      - RULE_VIOLATION
+              examples:
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    details: Неверные поля/типы/границы
+                INVALID_SELECTION:
+                  value:
+                    code: INVALID_SELECTION
+                    details: Позиция или предложение вне корзины/снимка
+                RULE_VIOLATION:
+                  value:
+                    code: RULE_VIOLATION
+                    details: Бюджет, запреты или потребности нарушены
+        '500':
+          description: Неожиданная внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INTERNAL_ERROR
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    code: INTERNAL_ERROR
+                    details: Неожиданная внутренняя ошибка
+        '503':
+          description: Недостаточно проверенных данных или недоступен источник; Ошибка чтения/записи хранилища
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorDto'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - DATA_UNAVAILABLE
+                      - STORAGE_ERROR
+              examples:
+                DATA_UNAVAILABLE:
+                  value:
+                    code: DATA_UNAVAILABLE
+                    details: Недостаточно проверенных данных или недоступен источник
+                STORAGE_ERROR:
+                  value:
+                    code: STORAGE_ERROR
+                    details: Ошибка чтения/записи хранилища
+      parameters:
+      - name: basketId
+        in: path
+        required: true
+        schema: *id005
+      - name: positionId
+        in: path
+        required: true
+        schema: *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceRequest'
+            example:
+              expectedVersion: 1
+              offerId: 1a511380-479b-559b-82b5-9c83afe8cdc0
+              packs: 1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256, проверка подписи, iss, aud, exp, sub и role BUYER. Получение токена вне этого контракта.
+  schemas:
+    GenerateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - planId
+      properties:
+        planId: *id005
+    ReplaceRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - expectedVersion
+      - offerId
+      - packs
+      properties:
+        expectedVersion: &id008
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+        offerId: *id005
+        packs: &id007
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 10000
+    Position:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - offerId
+      - productId
+      - productName
+      - storeId
+      - packs
+      - unitPriceKop
+      properties:
+        id: *id005
+        offerId: *id005
+        productId: *id005
+        productName:
+          type: string
+          minLength: 1
+        storeId: *id005
+        packs: *id007
+        unitPriceKop: &id009
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 1000000000000
+    BasketDto:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - status
+      - positions
+      - totalKop
+      - validUntil
+      properties:
+        id: *id005
+        version: *id008
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - CONFIRMED
+        positions:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Position'
+        totalKop: *id009
+        validUntil: &id010
+          type: string
+          format: date-time
+    Alternative:
+      type: object
+      additionalProperties: false
+      required:
+      - offerId
+      - productId
+      - productName
+      - storeId
+      - packGrams
+      - priceKop
+      - validUntil
+      properties:
+        offerId: *id005
+        productId: *id005
+        productName:
+          type: string
+          minLength: 1
+        storeId: *id005
+        packGrams:
+          type: integer
+          minimum: 1
+          format: int32
+        priceKop: *id009
+        validUntil: *id010
+    AlternativesDto:
+      type: object
+      additionalProperties: false
+      required:
+      - basketId
+      - positionId
+      - version
+      - candidates
+      properties:
+        basketId: *id005
+        positionId: *id005
+        version: *id008
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alternative'
+    ErrorDto:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - details
+      properties:
+        code:
+          type: string
+          enum:
+          - MALFORMED_JSON
+          - INVALID_PATH
+          - UNAUTHENTICATED
+          - FORBIDDEN
+          - NOT_FOUND
+          - CONFLICT
+          - STALE
+          - UNSUPPORTED_MEDIA_TYPE
+          - INVALID_INPUT
+          - INVALID_PLAN
+          - NO_SOLUTION
+          - INVALID_SELECTION
+          - RULE_VIOLATION
+          - INVALID_CANDIDATE
+          - INTERNAL_ERROR
+          - DATA_UNAVAILABLE
+          - TIMEOUT
+          - STORAGE_ERROR
+        details:
+          type: string
+          maxLength: 500

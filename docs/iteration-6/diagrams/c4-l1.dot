@@ -1,0 +1,9 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", ranksep="0.62", nodesep="0.35", fontname="DejaVu Sans"]; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#0F766E", fillcolor="#E6F3F1", margin="0.15,0.12"]; edge [fontname="DejaVu Sans", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=.7];
+rankdir=LR;
+ buyer [label="Покупатель\n[Person]\nЗадаёт план, получает и меняет корзину",fillcolor="#DBEAFE",color="#1D4ED8"];
+ sys [label="Оптимизация продуктовой корзины\n[Software System]\nПодбор в рамках бюджета и ограничений",fillcolor="#0F766E",fontcolor="white"];
+ shop [label="Каталог магазинов\n[External Software System]\nПредложения, цены, акции",fillcolor="#F1F5F9",color="#94A3B8"];
+ food [label="Источник пищевых данных\n[External Software System]\nСостав, масса, категория",fillcolor="#F1F5F9",color="#94A3B8"];
+ buyer -> sys [label="Планирует покупки\nHTTPS"]; sys -> shop [label="Запрашивает предложения\nHTTPS / JSON"]; sys -> food [label="Запрашивает состав\nHTTPS / JSON"]; {rank=same;shop;food;}
+}

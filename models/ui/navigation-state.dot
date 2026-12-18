@@ -1,0 +1,9 @@
+digraph G { rankdir=TB;graph [fontname="DejaVu Sans", bgcolor="white", pad=.15, nodesep=.35, ranksep=.55]; node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#f4f4f4", color="#4b5563", margin=".15,.12"]; edge [fontname="DejaVu Sans", fontsize=10, color="#555555", arrowsize=.75]; start[shape=circle,label="",width=.16,style=filled,fillcolor="#222222"]; end[shape=doublecircle,label="",width=.16,style=filled,fillcolor="#222222"]; E1[label="Э1  Готовый план"]; E2[label="Э2  Ожидание
+{pendingOperation}"]; E3[label="Э3  Корзина
+{успех / просмотр}"]; E4[label="Э4  Альтернативы
+{список / пусто}"]; E5[label="Э5  Проверка замены
+{ввод / отказ}"]; E6[label="Э6  Восстановление
+{ошибка / неизвестный результат}"]; start->E1[label="вход [план, сеанс готовы]"]; E1->E2[label="сформировать [нет неопределённой записи] / POST; открыть известную / GET"]; E2->E3[label="ответ [201 / 200 корзина] / отобразить DTO"]; E3->E2[label="замена / GET альтернатив
+обновить / GET корзины",constraint=false]; E2->E4[label="ответ [200 альтернативы] / показать список"]; E4->E5[label="продолжить [выбрано] / показать выбор"]; E5->E2[label="применить [ввод корректен] / PATCH",constraint=false]; E2->E5[label="ответ [отказ замены, запись не принята] / пояснить",constraint=false]; E2->E6[label="ошибка или after(≥13 с) / не повторять запись"];
+E5->E5[label="применить [ввод неверен] / подсказка",constraint=false]; E5->E4[label="отмена / без записи",constraint=false]; E4->E3[label="назад / без записи",constraint=false]; E3->E1[label="к плану",constraint=false]; E6->E1[label="к плану [доступ есть] / сохранить блокировку POST",constraint=false]; E6->E2[label="проверить [ID известен] / GET
+повтор [достоверный отказ POST] / POST",constraint=false]; E6->end[label="выход к входу / настройке / сверке вне охвата"]; }

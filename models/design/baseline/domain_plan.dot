@@ -1,0 +1,14 @@
+digraph G {
+graph [bgcolor="white", rankdir=LR, nodesep=0.60, ranksep=1.30, pad=0.15, splines=polyline, fontname="Liberation Sans"];
+node [shape=plain,fontname="Liberation Sans"];
+edge [fontname="Liberation Sans",fontsize=11,color="#526877",fontcolor="#203747",arrowsize=0.8,labelfontsize=9,labeldistance=2.5,labelangle=42];
+Plan [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Plan</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- seriesId: UUID<BR ALIGN="LEFT"/>- revision: Int32 = 1<BR ALIGN="LEFT"/>- budgetKop: Int64<BR ALIGN="LEFT"/>- startDate: Date<BR ALIGN="LEFT"/>- endDate: Date<BR ALIGN="LEFT"/>- region: String<BR ALIGN="LEFT"/>- storeIds: UUID[0..*] = []<BR ALIGN="LEFT"/>- preferences: String[0..*] = []</TD></TR></TABLE>>];
+Buyer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Buyer</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- defaultPreferences: String[0..*] = []</TD></TR></TABLE>>];
+Restriction [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Restriction</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- kind: RestrictionKind<BR ALIGN="LEFT"/>- value: String<BR ALIGN="LEFT"/>- mandatory: Boolean = true</TD></TR></TABLE>>];
+Need [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Need</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- category: String<BR ALIGN="LEFT"/>- minGrams: Int64</TD></TR></TABLE>>];
+Basket [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Basket</B></TD></TR></TABLE>>];
+Plan -> Buyer [dir=both,arrowtail=none,arrowhead=vee,taillabel="plans 0..*",headlabel="owner 1"];
+Plan -> Restriction [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="plan 1",headlabel="restrictions 0..*"];
+Plan -> Need [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="plan 1",headlabel="needs 1..*"];
+Basket -> Plan [dir=both,arrowtail=none,arrowhead=vee,taillabel="baskets 0..*",headlabel="plan 1"];
+}

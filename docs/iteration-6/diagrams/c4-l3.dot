@@ -1,0 +1,19 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", ranksep="0.62", nodesep="0.35", fontname="DejaVu Sans"]; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#0F766E", fillcolor="#E6F3F1", margin="0.15,0.12"]; edge [fontname="DejaVu Sans", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=.7];
+rankdir=TB;
+ web [label="Веб-приложение [Container]",fillcolor="#DBEAFE",color="#1D4ED8"];
+ subgraph cluster_api {label="Бизнес-бэкенд NestJS [Container]";color="#0F766E";style="dashed,rounded";fontname="DejaVu Sans";
+ http [label="HTTP API [Component]\nBasketController + AuthGuard"];
+ app [label="Прикладное ядро [Component]\nBasketService / IBasketUseCases",fillcolor="#0F766E",fontcolor="white"];
+ dom [label="Предметная модель [Component]\nPlan, Basket, BasketRules"];
+ cat [label="Каталог [Component]\nCatalogGateway"];
+ opt [label="Адаптер решателя [Component]\nBasketOptimizer"];
+ repo [label="Хранение [Component]\nPlanRepository / BasketRepository"];
+ http -> app [label="IBasketUseCases"]; app -> dom [label="правила и агрегаты"];
+ app -> cat [label="ICatalogGateway"]; app -> opt [label="IBasketOptimizer"]; app -> repo [label="IPlanReader / IBasketRepository"];
+ {rank=same;cat;opt;repo;dom;}
+ }
+ shops [label="Каталоги цен и состава\n[External Systems]",fillcolor="#F1F5F9",color="#94A3B8"];
+ py [label="Python [Container]",fillcolor="#DBEAFE",color="#1D4ED8"]; db [label="PostgreSQL [Container]",shape=cylinder,fillcolor="#DBEAFE",color="#1D4ED8"];
+ web -> http [label="REST HTTPS / JSON"]; cat -> shops [label="HTTPS GET"]; opt -> py [label="HTTP JSON"]; repo -> db [label="SQL / TLS"];
+}

@@ -1,0 +1,21 @@
+digraph G { graph [rankdir=TB,bgcolor="white",nodesep=.38,ranksep=.85,pad=.15,splines=polyline]; node [shape=record,style=filled,fillcolor="#E2F3EF",color="#547483",fontname="Liberation Sans",fontsize=15,margin=".14,.10"]; edge [color="#547483",fontname="Liberation Sans",fontsize=11,arrowsize=.65];
+plans [label="{Версия плана|plans|PK id\nFK owner_id}"];
+baskets [label="{Корзина|baskets|PK id; FK plan_id, snapshot_id}"];
+catalog_snapshots [label="{Снимок каталога|catalog_snapshots|PK id}"];
+positions [label="{Позиция|positions|PK id; FK basket, snapshot, offer}"];
+snapshot_offers [label="{Состав снимка|snapshot_offers|PK snapshot_id, offer_id}"];
+offers [label="{Версия предложения|offers|PK id; FK product_id, store_id}"];
+products [label="{Версия товара|products|PK id}"];
+stores [label="{Магазин|stores|PK id}"];
+product_ingredients [label="{Состав товара|product_ingredients|PK product_id, value}"];
+plans -> baskets [label="1 : 0..*"];
+catalog_snapshots -> baskets [label="1 : 0..1"];
+baskets -> positions [label="1 : 1..*¹"];
+catalog_snapshots -> snapshot_offers [label="1 : 1..*¹"];
+offers -> snapshot_offers [label="1 : 0..*"];
+snapshot_offers -> positions [label="1 : 0..*"];
+offers -> positions [label="1 : 0..*²"];
+products -> offers [label="1 : 0..*"];
+stores -> offers [label="1 : 0..*"];
+products -> product_ingredients [label="1 : 0..*"];
+}

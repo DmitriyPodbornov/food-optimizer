@@ -1,0 +1,19 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", ranksep="0.62", nodesep="0.35", fontname="DejaVu Sans"]; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#0F766E", fillcolor="#E6F3F1", margin="0.15,0.12"]; edge [fontname="DejaVu Sans", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=.7];
+rankdir=TB; "web" -> "http";
+"http" -> "ports";
+"application" -> "ports";
+"application" -> "domain";
+"ports" -> "domain";
+"catalog" -> "ports";
+"catalog" -> "domain";
+"solver" -> "ports";
+"solver" -> "domain";
+"persistence" -> "ports";
+"persistence" -> "domain";
+"bootstrap" -> "http";
+"bootstrap" -> "application";
+"bootstrap" -> "catalog";
+"bootstrap" -> "solver";
+"bootstrap" -> "persistence";
+}

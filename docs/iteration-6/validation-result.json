@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "operations": 4,
+  "refs": 39,
+  "valid_examples": 47,
+  "error_examples": 41,
+  "negative_examples": 6,
+  "interface_realizations": 5,
+  "declared_call_targets": 37,
+  "cycle": "none",
+  "trace_tables": 14,
+  "previous_error_codes": 12,
+  "validator": "YAML unique keys; FastAPI OpenAPI model; JSON Schema Draft7 subset; project invariants",
+  "limitations": "Swagger Editor UI not run; not full normative OpenAPI validator; no running HTTP API; no PostgreSQL runtime test"
+}

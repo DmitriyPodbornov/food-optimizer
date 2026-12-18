@@ -1,0 +1,284 @@
+{
+  "version": "1.1",
+  "scope": [
+    "UC-03",
+    "UC-06"
+  ],
+  "useCaseCount": 10,
+  "contracts": {
+    "BasketView": {
+      "requestGeneration": "(planId: UUID): void",
+      "requestReplacement": "(cmd: ReplaceCommand): void"
+    },
+    "BasketApiClient": {
+      "generate": "(planId: UUID): HttpBasketResponse",
+      "replace": "(cmd: ReplaceCommand): HttpBasketResponse"
+    },
+    "BasketController": {
+      "generate": "(planId: UUID): HttpBasketResponse",
+      "replace": "(cmd: ReplaceCommand): HttpBasketResponse",
+      "toHttp": "(result: BasketResult, successStatus: Int32): HttpBasketResponse"
+    },
+    "IBasketUseCases": {
+      "generate": "(ownerId: UUID, planId: UUID): BasketResult",
+      "replace": "(ownerId: UUID, cmd: ReplaceCommand): BasketResult"
+    },
+    "IPlanReader": {
+      "loadOwned": "(ownerId: UUID, planId: UUID): ReadResult<Plan>"
+    },
+    "ICatalogGateway": {
+      "fetchOffers": "(plan: Plan): OfferBatch",
+      "fetchFood": "(batch: OfferBatch): FoodBatch",
+      "buildSnapshot": "(plan: Plan, offers: OfferBatch, food: FoodBatch, now: Instant): SnapshotResult"
+    },
+    "IBasketOptimizer": {
+      "solve": "(plan: Plan, snapshot: CatalogSnapshot): SolveResult"
+    },
+    "IBasketRepository": {
+      "loadOwned": "(ownerId: UUID, basketId: UUID): ReadResult<Basket>",
+      "create": "(candidate: Basket): WriteResult",
+      "replace": "(candidate: Basket, expectedVersion: Int32, ownerId: UUID): WriteResult"
+    },
+    "BasketRules": {
+      "validatePlan": "(plan: Plan): Check",
+      "validateBasket": "(basket: Basket, now: Instant): Check"
+    },
+    "Basket": {
+      "createDraft": "(plan: Plan, snapshot: CatalogSnapshot, selection: Selection, now: Instant): Basket",
+      "canEdit": "(expectedVersion: Int32): Boolean",
+      "withReplacement": "(positionId: UUID, offerId: UUID, packs: Int32): Basket?"
+    },
+    "BasketService": {
+      "generate": "(ownerId: UUID, planId: UUID): BasketResult",
+      "replace": "(ownerId: UUID, cmd: ReplaceCommand): BasketResult"
+    },
+    "PlanRepository": {
+      "loadOwned": "(ownerId: UUID, planId: UUID): ReadResult<Plan>"
+    },
+    "CatalogGateway": {
+      "fetchOffers": "(plan: Plan): OfferBatch",
+      "fetchFood": "(batch: OfferBatch): FoodBatch",
+      "buildSnapshot": "(plan: Plan, offers: OfferBatch, food: FoodBatch, now: Instant): SnapshotResult"
+    },
+    "BasketOptimizer": {
+      "solve": "(plan: Plan, snapshot: CatalogSnapshot): SolveResult"
+    },
+    "BasketRepository": {
+      "loadOwned": "(ownerId: UUID, basketId: UUID): ReadResult<Basket>",
+      "create": "(candidate: Basket): WriteResult",
+      "replace": "(candidate: Basket, expectedVersion: Int32, ownerId: UUID): WriteResult"
+    }
+  },
+  "realizations": {
+    "BasketService": "IBasketUseCases",
+    "PlanRepository": "IPlanReader",
+    "CatalogGateway": "ICatalogGateway",
+    "BasketOptimizer": "IBasketOptimizer",
+    "BasketRepository": "IBasketRepository"
+  },
+  "packageDependencies": [
+    [
+      "web",
+      "http"
+    ],
+    [
+      "http",
+      "ports"
+    ],
+    [
+      "application",
+      "ports"
+    ],
+    [
+      "application",
+      "domain"
+    ],
+    [
+      "ports",
+      "domain"
+    ],
+    [
+      "catalog",
+      "ports"
+    ],
+    [
+      "catalog",
+      "domain"
+    ],
+    [
+      "solver",
+      "ports"
+    ],
+    [
+      "solver",
+      "domain"
+    ],
+    [
+      "persistence",
+      "ports"
+    ],
+    [
+      "persistence",
+      "domain"
+    ],
+    [
+      "bootstrap",
+      "http"
+    ],
+    [
+      "bootstrap",
+      "application"
+    ],
+    [
+      "bootstrap",
+      "catalog"
+    ],
+    [
+      "bootstrap",
+      "solver"
+    ],
+    [
+      "bootstrap",
+      "persistence"
+    ]
+  ],
+  "traces": {
+    "UC-03": [
+      [
+        "BasketView",
+        "requestGeneration"
+      ],
+      [
+        "BasketApiClient",
+        "generate"
+      ],
+      [
+        "BasketController",
+        "generate"
+      ],
+      [
+        "IBasketUseCases",
+        "generate"
+      ],
+      [
+        "IPlanReader",
+        "loadOwned"
+      ],
+      [
+        "BasketRules",
+        "validatePlan"
+      ],
+      [
+        "ICatalogGateway",
+        "fetchOffers"
+      ],
+      [
+        "ICatalogGateway",
+        "fetchFood"
+      ],
+      [
+        "ICatalogGateway",
+        "buildSnapshot"
+      ],
+      [
+        "IBasketOptimizer",
+        "solve"
+      ],
+      [
+        "Basket",
+        "createDraft"
+      ],
+      [
+        "BasketRules",
+        "validateBasket"
+      ],
+      [
+        "IBasketRepository",
+        "create"
+      ],
+      [
+        "BasketController",
+        "toHttp"
+      ]
+    ],
+    "UC-06": [
+      [
+        "BasketView",
+        "requestReplacement"
+      ],
+      [
+        "BasketApiClient",
+        "replace"
+      ],
+      [
+        "BasketController",
+        "replace"
+      ],
+      [
+        "IBasketUseCases",
+        "replace"
+      ],
+      [
+        "IBasketRepository",
+        "loadOwned"
+      ],
+      [
+        "Basket",
+        "canEdit"
+      ],
+      [
+        "Basket",
+        "withReplacement"
+      ],
+      [
+        "BasketRules",
+        "validateBasket"
+      ],
+      [
+        "IBasketRepository",
+        "replace"
+      ],
+      [
+        "BasketController",
+        "toHttp"
+      ]
+    ]
+  },
+  "components": [
+    {
+      "name": "Web UI",
+      "classes": "BasketView, BasketApiClient",
+      "requires": "HTTP contract"
+    },
+    {
+      "name": "HTTP API",
+      "classes": "BasketController",
+      "requires": "IBasketUseCases"
+    },
+    {
+      "name": "Application",
+      "classes": "BasketService",
+      "requires": "IPlanReader, ICatalogGateway, IBasketOptimizer, IBasketRepository; Domain"
+    },
+    {
+      "name": "Domain",
+      "classes": "Buyer, Plan, Restriction, Need, Basket, Position, CatalogSnapshot, Offer, Product, Store, BasketRules",
+      "requires": "Нет инфраструктурных зависимостей"
+    },
+    {
+      "name": "Catalog adapter",
+      "classes": "CatalogGateway",
+      "requires": "Каталоги цен и состава"
+    },
+    {
+      "name": "Optimizer adapter",
+      "classes": "BasketOptimizer",
+      "requires": "Python solver"
+    },
+    {
+      "name": "Persistence",
+      "classes": "PlanRepository, BasketRepository",
+      "requires": "PostgreSQL"
+    }
+  ]
+}

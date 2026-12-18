@@ -1,0 +1,14 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", ranksep="0.62", nodesep="0.35", fontname="DejaVu Sans"]; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#0F766E", fillcolor="#E6F3F1", margin="0.15,0.12"]; edge [fontname="DejaVu Sans", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=.7];
+rankdir=LR;
+ buyer [label="Покупатель\n[Person]",fillcolor="#DBEAFE",color="#1D4ED8"];
+ subgraph cluster_system {label="Система оптимизации продуктовой корзины"; fontname="DejaVu Sans"; color="#0F766E"; style="dashed,rounded";
+ web [label="Веб-приложение\n[Container: React / TypeScript]\nНастройки, корзина, ошибки"];
+ api [label="Бизнес-бэкенд\n[Container: Node.js / NestJS]\nВИ, правила, авторизация",fillcolor="#0F766E",fontcolor="white"];
+ py [label="Решатель\n[Container: Python]\nОптимизация без БД"];
+ db [label="База данных\n[Container: PostgreSQL]\nПланы, снимки, корзины",shape=cylinder];
+ web -> api [label="REST HTTPS / JSON"]; api -> py [label="Внутренний HTTP / JSON"]; api -> db [label="SQL / TLS"]; {rank=same;py;db;}
+ }
+ shop [label="Каталог магазинов\n[External System]",fillcolor="#F1F5F9",color="#94A3B8"]; food [label="Источник состава\n[External System]",fillcolor="#F1F5F9",color="#94A3B8"];
+ buyer -> web [label="HTTPS"]; api -> shop [label="HTTPS / JSON"]; api -> food [label="HTTPS / JSON"]; {rank=same;shop;food;}
+}

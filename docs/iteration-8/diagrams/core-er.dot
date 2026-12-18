@@ -1,0 +1,7 @@
+digraph ER {
+graph [rankdir=LR, bgcolor="white",pad=.15,ranksep=.5,nodesep=.32];
+node [shape=box, style="rounded,filled",fillcolor="#E7F2EF",color="#166C66",fontname="DejaVu Sans",fontsize=14,margin=".16,.12"];
+edge [fontname="DejaVu Sans",fontsize=11,color="#5D6B73",arrowsize=.7];
+plans [label="plans\n(план)"]; needs [label="needs\n(потребности)"]; snap [label="catalog_snapshots\n(снимок)"]; baskets [label="baskets\n(корзина, версия)",fillcolor="#166C66",fontcolor="white"]; positions [label="positions\n(позиции)"]; offers [label="offers\n(предложения)"]; so [label="snapshot_offers\n(состав снимка)"];
+plans -> needs [label="1 : N"]; plans -> baskets [label="1 : N"]; snap -> baskets [label="1 : N"]; snap -> so [label="1 : N"]; offers -> so [label="1 : N"]; baskets -> positions [label="1 : N"]; offers -> positions [label="1 : N"];
+}

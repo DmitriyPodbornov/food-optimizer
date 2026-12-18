@@ -1,0 +1,19 @@
+DB01 PASS | Целостность и внешние ключи | ok; 0 нарушений
+DB02 PASS | UC-03: создание из тестового снимка | v1 / 8000 коп. / 2 упаковки овсянки
+DB03 PASS | UC-06: допустимая замена | SAVED; v2 / 9000 коп.; срок 18:00 UTC
+DB04 PASS | Недостаточный вес: 1×500 г | RULE_VIOLATION; v1 / 8000 коп., без изменений
+DB05 PASS | Превышение бюджета | RULE_VIOLATION; v1 / 8000 коп., без изменений
+DB06 PASS | Запрещённый ингредиент | RULE_VIOLATION; v1 / 8000 коп., без изменений
+DB07 PASS | Непроверенный состав | DATA_UNAVAILABLE; v1 / 8000 коп., без изменений
+DB08 PASS | Просроченная цена | STALE; v1 / 8000 коп., без изменений
+DB09 PASS | Предложение вне снимка | INVALID_SELECTION; v1 / 8000 коп., без изменений
+DB10 PASS | Повтор записи с устаревшей версией | SAVED → CONFLICT; v2 / 9000 коп.
+DB11 PASS | Чужая корзина | NOT_FOUND; v1 / 8000 коп., без изменений
+DB12 PASS | Искусственный сбой после обновления | STORAGE_ERROR; v1 / 8000 коп., без изменений
+DB13 PASS | CHECK: ноль упаковок | IntegrityError: CHECK constraint failed: packs>0
+DB14 PASS | FK: цена позиции не из предложения | IntegrityError: FOREIGN KEY constraint failed
+DB15 PASS | FK: предложение отсутствует в снимке | IntegrityError: FOREIGN KEY constraint failed
+DB16 PASS | FK: чужой снимок позиции | IntegrityError: FOREIGN KEY constraint failed
+DB17 PASS | Граница срока цены (равно validUntil) | STALE; v1 / 8000 коп., без изменений
+DB18 PASS | Проверка срока всех остающихся позиций | STALE; другая позиция просрочена; rollback
+DB19 PASS | Подтверждённая корзина не редактируется | CONFLICT; CONFIRMED неизменна

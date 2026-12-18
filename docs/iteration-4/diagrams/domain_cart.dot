@@ -1,0 +1,17 @@
+digraph G {
+graph [bgcolor="white", rankdir=LR, nodesep=0.60, ranksep=1.30, pad=0.15, splines=polyline, fontname="Liberation Sans"];
+node [shape=plain,fontname="Liberation Sans"];
+edge [fontname="Liberation Sans",fontsize=11,color="#526877",fontcolor="#203747",arrowsize=0.8,labelfontsize=9,labeldistance=2.5,labelangle=42];
+Basket [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Basket</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- version: Int32 = 1<BR ALIGN="LEFT"/>- status: BasketStatus = DRAFT<BR ALIGN="LEFT"/>- calculatedAt: Instant<BR ALIGN="LEFT"/>- /totalKop: Int64<BR ALIGN="LEFT"/>- /validUntil: Instant</TD></TR><HR/><TR><TD ALIGN="LEFT">+ createDraft(plan: Plan,<BR ALIGN="LEFT"/>    snapshot: CatalogSnapshot,<BR ALIGN="LEFT"/>    selection: Selection,<BR ALIGN="LEFT"/>    now: Instant): Basket {static}<BR ALIGN="LEFT"/>+ canEdit(expectedVersion: Int32): Boolean<BR ALIGN="LEFT"/>+ withReplacement(positionId: UUID,<BR ALIGN="LEFT"/>    offerId: UUID,<BR ALIGN="LEFT"/>    packs: Int32): Basket?</TD></TR></TABLE>>];
+Position [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Position</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- packs: Int32<BR ALIGN="LEFT"/>- unitPriceKop: Int64<BR ALIGN="LEFT"/>- /lineTotalKop: Int64</TD></TR></TABLE>>];
+CatalogSnapshot [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>CatalogSnapshot</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- createdAt: Instant<BR ALIGN="LEFT"/>- sourceComplete: Boolean</TD></TR></TABLE>>];
+Offer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Offer</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- priceKop: Int64<BR ALIGN="LEFT"/>- available: Boolean<BR ALIGN="LEFT"/>- checkedAt: Instant<BR ALIGN="LEFT"/>- supplierUntil: Instant?<BR ALIGN="LEFT"/>- promoUntil: Instant?<BR ALIGN="LEFT"/>- /validUntil: Instant</TD></TR></TABLE>>];
+Product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Product</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- name: String<BR ALIGN="LEFT"/>- category: String<BR ALIGN="LEFT"/>- packGrams: Int32<BR ALIGN="LEFT"/>- ingredients: String[0..*]<BR ALIGN="LEFT"/>- compositionVerified: Boolean = false<BR ALIGN="LEFT"/>- nutrition: Nutrition?</TD></TR></TABLE>>];
+Store [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Store</B></TD></TR><HR/><TR><TD ALIGN="LEFT">- id: UUID<BR ALIGN="LEFT"/>- name: String<BR ALIGN="LEFT"/>- region: String</TD></TR></TABLE>>];
+Basket -> Position [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="basket 1",headlabel="positions 1..*"];
+Basket -> CatalogSnapshot [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="basket 1",headlabel="snapshot 1"];
+CatalogSnapshot -> Offer [dir=both,arrowtail=odiamond,arrowhead=vee,taillabel="snapshots 0..*",headlabel="offers 1..*"];
+Position -> Offer [dir=both,arrowtail=none,arrowhead=vee,taillabel="positions 0..*",headlabel="offer 1"];
+Offer -> Product [dir=both,arrowtail=none,arrowhead=vee,taillabel="offers 0..*",headlabel="product 1"];
+Offer -> Store [dir=both,arrowtail=none,arrowhead=vee,taillabel="offers 0..*",headlabel="store 1"];
+}

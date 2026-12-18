@@ -1,0 +1,116 @@
+[
+  {
+    "id": "DB01",
+    "test": "Целостность и внешние ключи",
+    "status": "PASS",
+    "actual": "ok; 0 нарушений"
+  },
+  {
+    "id": "DB02",
+    "test": "UC-03: создание из тестового снимка",
+    "status": "PASS",
+    "actual": "v1 / 8000 коп. / 2 упаковки овсянки"
+  },
+  {
+    "id": "DB03",
+    "test": "UC-06: допустимая замена",
+    "status": "PASS",
+    "actual": "SAVED; v2 / 9000 коп.; срок 18:00 UTC"
+  },
+  {
+    "id": "DB04",
+    "test": "Недостаточный вес: 1×500 г",
+    "status": "PASS",
+    "actual": "RULE_VIOLATION; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB05",
+    "test": "Превышение бюджета",
+    "status": "PASS",
+    "actual": "RULE_VIOLATION; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB06",
+    "test": "Запрещённый ингредиент",
+    "status": "PASS",
+    "actual": "RULE_VIOLATION; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB07",
+    "test": "Непроверенный состав",
+    "status": "PASS",
+    "actual": "DATA_UNAVAILABLE; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB08",
+    "test": "Просроченная цена",
+    "status": "PASS",
+    "actual": "STALE; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB09",
+    "test": "Предложение вне снимка",
+    "status": "PASS",
+    "actual": "INVALID_SELECTION; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB10",
+    "test": "Повтор записи с устаревшей версией",
+    "status": "PASS",
+    "actual": "SAVED → CONFLICT; v2 / 9000 коп."
+  },
+  {
+    "id": "DB11",
+    "test": "Чужая корзина",
+    "status": "PASS",
+    "actual": "NOT_FOUND; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB12",
+    "test": "Искусственный сбой после обновления",
+    "status": "PASS",
+    "actual": "STORAGE_ERROR; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB13",
+    "test": "CHECK: ноль упаковок",
+    "status": "PASS",
+    "actual": "IntegrityError: CHECK constraint failed: packs>0"
+  },
+  {
+    "id": "DB14",
+    "test": "FK: цена позиции не из предложения",
+    "status": "PASS",
+    "actual": "IntegrityError: FOREIGN KEY constraint failed"
+  },
+  {
+    "id": "DB15",
+    "test": "FK: предложение отсутствует в снимке",
+    "status": "PASS",
+    "actual": "IntegrityError: FOREIGN KEY constraint failed"
+  },
+  {
+    "id": "DB16",
+    "test": "FK: чужой снимок позиции",
+    "status": "PASS",
+    "actual": "IntegrityError: FOREIGN KEY constraint failed"
+  },
+  {
+    "id": "DB17",
+    "test": "Граница срока цены (равно validUntil)",
+    "status": "PASS",
+    "actual": "STALE; v1 / 8000 коп., без изменений"
+  },
+  {
+    "id": "DB18",
+    "test": "Проверка срока всех остающихся позиций",
+    "status": "PASS",
+    "actual": "STALE; другая позиция просрочена; rollback"
+  },
+  {
+    "id": "DB19",
+    "test": "Подтверждённая корзина не редактируется",
+    "status": "PASS",
+    "actual": "CONFLICT; CONFIRMED неизменна"
+  }
+]

@@ -1,0 +1,20 @@
+digraph Deployment {
+graph [rankdir=TB,bgcolor="white",fontname="DejaVu Sans",fontsize=15,pad="0.12",ranksep="0.38",nodesep="0.55",compound=true];
+node [shape=box,style="filled",color="#A8C2BD",fillcolor="#E7F2EF",fontname="DejaVu Sans",fontsize=14,margin="0.17,0.12"];
+edge [fontname="DejaVu Sans",fontsize=12,color="#166C66",fontcolor="#1C303D",arrowsize=.8];
+subgraph cluster_client {label="«device» Устройство покупателя";color="#A8C2BD";style="rounded";browser [label="«executionEnvironment»\nБраузер\n«artifact» React SPA",fillcolor="white"];}
+subgraph cluster_host {label="«device» Серверная ВМ (проект)";color="#166C66";style="rounded";
+web [label="«executionEnvironment»\nВеб-сервер\n«artifact» dist/ React"];
+api [label="«executionEnvironment»\nNode.js\n«artifact» NestJS API",fillcolor="#166C66",fontcolor="white"];
+py [label="«executionEnvironment»\nPython\n«artifact» решатель",fillcolor="white"];
+db [label="«executionEnvironment»\nPostgreSQL\n«artifact» схема + миграции",fillcolor="white"];
+{rank=same;py;db;}
+{rank=same;web;api;}
+web -> api [label="HTTP :3000"];
+api -> py [label="HTTP JSON :8000"];
+api -> db [label="SQL / TLS :5432"];
+}
+ext [label="«external systems»\nКаталоги цен\nи состава",fillcolor="#EEF3F2"];
+browser -> web [label="HTTPS :443"];
+api -> ext [label="HTTPS :443"];
+}

@@ -1,0 +1,22 @@
+digraph G { graph [rankdir=TB,bgcolor=white,nodesep=.45,ranksep=.7,pad=.15]; node [shape=folder,style=filled,fillcolor="#E2F3EF",color="#526877",fontname="Liberation Sans",fontsize=17]; edge [style=dashed,arrowhead=vee,color="#526877"];
+web [label="web"];
+http [label="http"];
+application [label="application"];
+ports [label="application.ports"];
+domain [label="domain"];
+catalog [label="adapters.catalog"];
+solver [label="adapters.optimizer"];
+persistence [label="adapters.persistence"];
+web -> http;
+http -> ports;
+application -> ports;
+application -> domain;
+ports -> domain;
+catalog -> ports;
+catalog -> domain;
+solver -> ports;
+solver -> domain;
+persistence -> ports;
+persistence -> domain;
+{rank=same; catalog; solver; persistence; application; http;}
+}

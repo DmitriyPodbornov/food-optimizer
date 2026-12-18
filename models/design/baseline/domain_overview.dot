@@ -1,0 +1,25 @@
+digraph G {
+graph [bgcolor="white", rankdir=LR, nodesep=0.48, ranksep=0.88, pad=0.15, splines=polyline, fontname="Liberation Sans"];
+node [shape=plain,fontname="Liberation Sans"];
+edge [fontname="Liberation Sans",fontsize=11,color="#526877",fontcolor="#203747",arrowsize=0.8,labelfontsize=10,labeldistance=1.7];
+Buyer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Buyer</B></TD></TR></TABLE>>];
+Plan [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Plan</B></TD></TR></TABLE>>];
+Restriction [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Restriction</B></TD></TR></TABLE>>];
+Need [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Need</B></TD></TR></TABLE>>];
+Basket [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Basket</B></TD></TR></TABLE>>];
+Position [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Position</B></TD></TR></TABLE>>];
+CatalogSnapshot [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>CatalogSnapshot</B></TD></TR></TABLE>>];
+Offer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Offer</B></TD></TR></TABLE>>];
+Product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Product</B></TD></TR></TABLE>>];
+Store [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#526877"><TR><TD BGCOLOR="#E2F3EF"><B>Store</B></TD></TR></TABLE>>];
+Plan -> Buyer [dir=both,arrowtail=none,arrowhead=vee,taillabel="plans 0..*",headlabel="owner 1"];
+Plan -> Restriction [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="plan 1",headlabel="restrictions 0..*"];
+Plan -> Need [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="plan 1",headlabel="needs 1..*"];
+Basket -> Plan [dir=both,arrowtail=none,arrowhead=vee,taillabel="baskets 0..*",headlabel="plan 1"];
+Basket -> Position [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="basket 1",headlabel="positions 1..*"];
+Basket -> CatalogSnapshot [dir=both,arrowtail=diamond,arrowhead=vee,taillabel="basket 1",headlabel="snapshot 1"];
+CatalogSnapshot -> Offer [dir=both,arrowtail=odiamond,arrowhead=vee,taillabel="snapshots 0..*",headlabel="offers 1..*"];
+Position -> Offer [dir=both,arrowtail=none,arrowhead=vee,taillabel="positions 0..*",headlabel="offer 1"];
+Offer -> Product [dir=both,arrowtail=none,arrowhead=vee,taillabel="offers 0..*",headlabel="product 1"];
+Offer -> Store [dir=both,arrowtail=none,arrowhead=vee,taillabel="offers 0..*",headlabel="store 1"];
+}

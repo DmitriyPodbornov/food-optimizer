@@ -1,0 +1,17 @@
+{
+  "buyers": 2,
+  "buyer_preferences": 2,
+  "stores": 2,
+  "plans": 2,
+  "plan_stores": 4,
+  "plan_preferences": 2,
+  "restrictions": 2,
+  "needs": 2,
+  "products": 6,
+  "product_ingredients": 6,
+  "offers": 7,
+  "catalog_snapshots": 2,
+  "snapshot_offers": 12,
+  "baskets": 2,
+  "positions": 2
+}

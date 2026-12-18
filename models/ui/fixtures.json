@@ -1,0 +1,88 @@
+{
+  "generateBasket": {
+    "id": "a1a63525-26c8-5826-93c8-0d375fb4d6c9",
+    "version": 1,
+    "status": "DRAFT",
+    "positions": [
+      {
+        "id": "8e66d8ca-7f59-53ba-b876-13e606af9ae6",
+        "offerId": "e8136d7e-7ef0-5fc5-9dd3-44f60c559184",
+        "productId": "dda82393-2548-5bdd-985a-408be9459c2c",
+        "productName": "Овсяные хлопья",
+        "storeId": "c928d711-558f-5d6f-903e-0e95bcb7940d",
+        "packs": 2,
+        "unitPriceKop": 4000
+      }
+    ],
+    "totalKop": 8000,
+    "validUntil": "2026-12-18T10:00:00Z"
+  },
+  "getBasket": {
+    "id": "a1a63525-26c8-5826-93c8-0d375fb4d6c9",
+    "version": 1,
+    "status": "DRAFT",
+    "positions": [
+      {
+        "id": "8e66d8ca-7f59-53ba-b876-13e606af9ae6",
+        "offerId": "e8136d7e-7ef0-5fc5-9dd3-44f60c559184",
+        "productId": "dda82393-2548-5bdd-985a-408be9459c2c",
+        "productName": "Овсяные хлопья",
+        "storeId": "c928d711-558f-5d6f-903e-0e95bcb7940d",
+        "packs": 2,
+        "unitPriceKop": 4000
+      }
+    ],
+    "totalKop": 8000,
+    "validUntil": "2026-12-18T10:00:00Z"
+  },
+  "listAlternatives": {
+    "basketId": "a1a63525-26c8-5826-93c8-0d375fb4d6c9",
+    "positionId": "8e66d8ca-7f59-53ba-b876-13e606af9ae6",
+    "version": 1,
+    "candidates": [
+      {
+        "offerId": "1a511380-479b-559b-82b5-9c83afe8cdc0",
+        "productId": "9942ed8e-4fd4-595e-8319-27864a970f03",
+        "productName": "Гречка",
+        "storeId": "5399781c-0e02-5b0f-a448-065b5b215e7d",
+        "packGrams": 1000,
+        "priceKop": 9000,
+        "validUntil": "2026-12-17T18:00:00Z"
+      }
+    ]
+  },
+  "replacePosition": {
+    "id": "a1a63525-26c8-5826-93c8-0d375fb4d6c9",
+    "version": 2,
+    "status": "DRAFT",
+    "positions": [
+      {
+        "id": "8e66d8ca-7f59-53ba-b876-13e606af9ae6",
+        "offerId": "1a511380-479b-559b-82b5-9c83afe8cdc0",
+        "productId": "9942ed8e-4fd4-595e-8319-27864a970f03",
+        "productName": "Гречка",
+        "storeId": "5399781c-0e02-5b0f-a448-065b5b215e7d",
+        "packs": 1,
+        "unitPriceKop": 9000
+      }
+    ],
+    "totalKop": 9000,
+    "validUntil": "2026-12-17T18:00:00Z"
+  },
+  "plan": {
+    "id": "76f1b8ba-bef2-5103-b992-3ac9b9823291",
+    "budgetKop": 10000,
+    "period": "17–23 декабря 2026",
+    "region": "Иваново",
+    "needs": "Крупы — минимум 1000 г",
+    "restrictions": "Без молока",
+    "stores": [
+      "Магазин А",
+      "Магазин Б"
+    ]
+  },
+  "storeNames": {
+    "c928d711-558f-5d6f-903e-0e95bcb7940d": "Магазин А",
+    "5399781c-0e02-5b0f-a448-065b5b215e7d": "Магазин Б"
+  }
+}

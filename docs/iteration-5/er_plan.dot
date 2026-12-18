@@ -1,0 +1,17 @@
+digraph G { graph [rankdir=TB,bgcolor="white",nodesep=.38,ranksep=.85,pad=.15,splines=polyline]; node [shape=record,style=filled,fillcolor="#E2F3EF",color="#547483",fontname="Liberation Sans",fontsize=15,margin=".14,.10"]; edge [color="#547483",fontname="Liberation Sans",fontsize=11,arrowsize=.65];
+buyers [label="{Покупатель|buyers|PK id}"];
+plans [label="{Версия плана|plans|PK id\nFK owner_id}"];
+buyer_preferences [label="{Предпочтения покупателя|buyer_preferences|PK buyer_id, value}"];
+needs [label="{Потребность|needs|PK plan_id, category}"];
+restrictions [label="{Ограничение|restrictions|PK plan_id, kind, value}"];
+plan_preferences [label="{Предпочтения плана|plan_preferences|PK plan_id, value}"];
+plan_stores [label="{Магазины плана|plan_stores|PK plan_id, store_id}"];
+stores [label="{Магазин|stores|PK id}"];
+buyers -> plans [label="1 : 0..*"];
+buyers -> buyer_preferences [label="1 : 0..*"];
+plans -> needs [label="1 : 1..*¹"];
+plans -> restrictions [label="1 : 0..*"];
+plans -> plan_preferences [label="1 : 0..*"];
+plans -> plan_stores [label="1 : 0..*"];
+stores -> plan_stores [label="1 : 0..*"];
+}

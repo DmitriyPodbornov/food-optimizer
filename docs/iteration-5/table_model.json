@@ -1,0 +1,332 @@
+{
+  "buyers": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ]
+  ],
+  "buyer_preferences": [
+    [
+      "buyer_id",
+      "UUID NOT NULL REFERENCES buyers(id) ON DELETE CASCADE"
+    ],
+    [
+      "value",
+      "TEXT NOT NULL"
+    ],
+    [
+      "",
+      "PRIMARY KEY(buyer_id,value)"
+    ]
+  ],
+  "stores": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "name",
+      "TEXT NOT NULL"
+    ],
+    [
+      "region",
+      "TEXT NOT NULL"
+    ]
+  ],
+  "plans": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "owner_id",
+      "UUID NOT NULL REFERENCES buyers(id)"
+    ],
+    [
+      "series_id",
+      "UUID NOT NULL"
+    ],
+    [
+      "revision",
+      "INTEGER NOT NULL DEFAULT 1 CHECK(revision>0)"
+    ],
+    [
+      "budget_kop",
+      "BIGINT NOT NULL CHECK(budget_kop>0)"
+    ],
+    [
+      "start_date",
+      "DATE NOT NULL"
+    ],
+    [
+      "end_date",
+      "DATE NOT NULL"
+    ],
+    [
+      "region",
+      "TEXT NOT NULL"
+    ],
+    [
+      "",
+      "CHECK(end_date>=start_date)"
+    ],
+    [
+      "",
+      "UNIQUE(owner_id,series_id,revision)"
+    ]
+  ],
+  "plan_stores": [
+    [
+      "plan_id",
+      "UUID NOT NULL REFERENCES plans(id) ON DELETE CASCADE"
+    ],
+    [
+      "store_id",
+      "UUID NOT NULL REFERENCES stores(id)"
+    ],
+    [
+      "",
+      "PRIMARY KEY(plan_id,store_id)"
+    ]
+  ],
+  "plan_preferences": [
+    [
+      "plan_id",
+      "UUID NOT NULL REFERENCES plans(id) ON DELETE CASCADE"
+    ],
+    [
+      "value",
+      "TEXT NOT NULL"
+    ],
+    [
+      "",
+      "PRIMARY KEY(plan_id,value)"
+    ]
+  ],
+  "restrictions": [
+    [
+      "plan_id",
+      "UUID NOT NULL REFERENCES plans(id) ON DELETE CASCADE"
+    ],
+    [
+      "kind",
+      "TEXT NOT NULL CHECK(kind IN ('INGREDIENT','CATEGORY'))"
+    ],
+    [
+      "value",
+      "TEXT NOT NULL"
+    ],
+    [
+      "mandatory",
+      "BOOLEAN NOT NULL DEFAULT TRUE CHECK(mandatory IN (TRUE,FALSE))"
+    ],
+    [
+      "",
+      "PRIMARY KEY(plan_id,kind,value)"
+    ]
+  ],
+  "needs": [
+    [
+      "plan_id",
+      "UUID NOT NULL REFERENCES plans(id) ON DELETE CASCADE"
+    ],
+    [
+      "category",
+      "TEXT NOT NULL"
+    ],
+    [
+      "min_grams",
+      "BIGINT NOT NULL CHECK(min_grams>0)"
+    ],
+    [
+      "",
+      "PRIMARY KEY(plan_id,category)"
+    ]
+  ],
+  "products": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "name",
+      "TEXT NOT NULL"
+    ],
+    [
+      "category",
+      "TEXT NOT NULL"
+    ],
+    [
+      "pack_grams",
+      "INTEGER NOT NULL CHECK(pack_grams>0)"
+    ],
+    [
+      "composition_verified",
+      "BOOLEAN NOT NULL DEFAULT FALSE CHECK(composition_verified IN (TRUE,FALSE))"
+    ],
+    [
+      "energy_kcal_100g",
+      "NUMERIC(10,3) CHECK(energy_kcal_100g>=0)"
+    ],
+    [
+      "protein_g_100g",
+      "NUMERIC(10,3) CHECK(protein_g_100g>=0)"
+    ],
+    [
+      "fat_g_100g",
+      "NUMERIC(10,3) CHECK(fat_g_100g>=0)"
+    ],
+    [
+      "carbs_g_100g",
+      "NUMERIC(10,3) CHECK(carbs_g_100g>=0)"
+    ]
+  ],
+  "product_ingredients": [
+    [
+      "product_id",
+      "UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE"
+    ],
+    [
+      "value",
+      "TEXT NOT NULL"
+    ],
+    [
+      "",
+      "PRIMARY KEY(product_id,value)"
+    ]
+  ],
+  "offers": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "product_id",
+      "UUID NOT NULL REFERENCES products(id)"
+    ],
+    [
+      "store_id",
+      "UUID NOT NULL REFERENCES stores(id)"
+    ],
+    [
+      "price_kop",
+      "BIGINT NOT NULL CHECK(price_kop>=0)"
+    ],
+    [
+      "available",
+      "BOOLEAN NOT NULL CHECK(available IN (TRUE,FALSE))"
+    ],
+    [
+      "checked_at",
+      "TIMESTAMPTZ NOT NULL"
+    ],
+    [
+      "supplier_until",
+      "TIMESTAMPTZ"
+    ],
+    [
+      "promo_until",
+      "TIMESTAMPTZ"
+    ],
+    [
+      "",
+      "UNIQUE(id,price_kop)"
+    ]
+  ],
+  "catalog_snapshots": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "created_at",
+      "TIMESTAMPTZ NOT NULL"
+    ],
+    [
+      "source_complete",
+      "BOOLEAN NOT NULL CHECK(source_complete IN (TRUE,FALSE))"
+    ]
+  ],
+  "snapshot_offers": [
+    [
+      "snapshot_id",
+      "UUID NOT NULL REFERENCES catalog_snapshots(id) ON DELETE CASCADE"
+    ],
+    [
+      "offer_id",
+      "UUID NOT NULL REFERENCES offers(id)"
+    ],
+    [
+      "",
+      "PRIMARY KEY(snapshot_id,offer_id)"
+    ]
+  ],
+  "baskets": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "plan_id",
+      "UUID NOT NULL REFERENCES plans(id)"
+    ],
+    [
+      "snapshot_id",
+      "UUID NOT NULL UNIQUE REFERENCES catalog_snapshots(id)"
+    ],
+    [
+      "version",
+      "INTEGER NOT NULL DEFAULT 1 CHECK(version>0)"
+    ],
+    [
+      "status",
+      "TEXT NOT NULL DEFAULT 'DRAFT' CHECK(status IN ('DRAFT','CONFIRMED'))"
+    ],
+    [
+      "calculated_at",
+      "TIMESTAMPTZ NOT NULL"
+    ],
+    [
+      "",
+      "UNIQUE(id,snapshot_id)"
+    ]
+  ],
+  "positions": [
+    [
+      "id",
+      "UUID PRIMARY KEY"
+    ],
+    [
+      "basket_id",
+      "UUID NOT NULL"
+    ],
+    [
+      "snapshot_id",
+      "UUID NOT NULL"
+    ],
+    [
+      "offer_id",
+      "UUID NOT NULL"
+    ],
+    [
+      "packs",
+      "INTEGER NOT NULL CHECK(packs>0)"
+    ],
+    [
+      "unit_price_kop",
+      "BIGINT NOT NULL CHECK(unit_price_kop>=0)"
+    ],
+    [
+      "",
+      "FOREIGN KEY(basket_id,snapshot_id) REFERENCES baskets(id,snapshot_id) ON DELETE CASCADE"
+    ],
+    [
+      "",
+      "FOREIGN KEY(snapshot_id,offer_id) REFERENCES snapshot_offers(snapshot_id,offer_id)"
+    ],
+    [
+      "",
+      "FOREIGN KEY(offer_id,unit_price_kop) REFERENCES offers(id,price_kop)"
+    ]
+  ]
+}
